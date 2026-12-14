@@ -1,4 +1,6 @@
 import { useForm, SubmitHandler } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import {
   BaseInput,
   ButtonContainer,
@@ -18,28 +20,33 @@ import { CoffeeContext } from "../../contexts/CoffeeContext";
 import InputMask from "react-input-mask";
 import { useNavigate } from "react-router-dom";
 
-interface DataProps {
-  cep: string;
-  rua: string;
-  numero: string;
-  complemento?: string;
-  bairro: string;
-  cidade: string;
-  uf: string;
-}
+const checkoutFormSchema = z.object({
+  cep: z.string().regex(/^\d{5}-?\d{3}$/, "Informe um CEP válido"),
+  rua: z.string().min(2, "Informe a rua"),
+  numero: z.string().min(1, "Informe o número").max(10, "Número muito longo"),
+  complemento: z.string().optional(),
+  bairro: z.string().min(2, "Informe o bairro"),
+  cidade: z.string().min(2, "Informe a cidade"),
+  uf: z.string().length(2, "Informe a UF com 2 letras"),
+});
+
+type DataProps = z.infer<typeof checkoutFormSchema>;
 
 export function Checkout() {
-  const { register, handleSubmit } = useForm<DataProps>();
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<DataProps>({
+    resolver: zodResolver(checkoutFormSchema),
+  });
   const Navigate = useNavigate();
   const {
     SelectedCoffes,
-    setTotalPrice,
     TotalPrice,
     setData,
     activeButton,
     setActiveButton,
-    isTotalPriceCalculated,
-    setIsTotalPriceCalculated,
   } = useContext(CoffeeContext);
 
   useEffect(() => {
@@ -53,25 +60,10 @@ export function Checkout() {
 
   const onSubmit: SubmitHandler<DataProps> = (data: DataProps) => {
     if (SelectedCoffes.length > 0) {
-      setData(data);
+      setData({ ...data, uf: data.uf.toUpperCase() });
       Navigate("/Success");
     }
   };
-  
-
-  const setTotalPriceOnFirstTime = () => {
-    const total = SelectedCoffes.reduce((accumulator, coffe) => {
-      return accumulator + coffe.FinalPrice;
-    }, 0);
-    setTotalPrice(total);
-  };
-
-  useEffect(() => {
-    if (!isTotalPriceCalculated) {
-      setTotalPriceOnFirstTime();
-      setIsTotalPriceCalculated(true);
-    }
-  }, [isTotalPriceCalculated, setTotalPriceOnFirstTime, setIsTotalPriceCalculated]);
 
   return (
     <CheckoutContainer>
@@ -104,9 +96,9 @@ export function Checkout() {
                 />
                 <div className="Inputs2">
                   <BaseInput
-                    as={InputMask} 
-                    mask="999"
-                    {...register("numero", { required: true })}
+                    maxLength={10}
+                    type="text"
+                    {...register("numero")}
                     className="input3"
                     placeholder="Número"
                   />
@@ -141,6 +133,11 @@ export function Checkout() {
                     placeholder="UF"
                   />
                 </div>
+                {Object.values(errors)[0]?.message && (
+                  <span style={{ color: '#e53e3e', fontSize: '0.875rem' }}>
+                    {Object.values(errors)[0]?.message}
+                  </span>
+                )}
               </InputContainer>
             </form>
             <PaymentContainer>

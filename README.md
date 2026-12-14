@@ -1,37 +1,30 @@
-# Coffee Delivery ☕
+# Coffee Delivery
 
+![Coffee Delivery Preview](https://github.com/user-attachments/assets/bc6b33ed-92c1-43b0-b471-3bfefd8242bd)
 
-(![chrome-capture-2025-1-8 (2)](https://github.com/user-attachments/assets/bc6b33ed-92c1-43b0-b471-3bfefd8242bd)
+Aplicação front-end de catálogo e carrinho de compras para delivery de cafés, desenvolvida com **React, TypeScript, Vite, React Hook Form + Zod e Styled Components**.
 
-
-## Sobre o projeto
-
-O **Coffee Delivery** é um site desenvolvido para simular um sistema de delivery de cafés, ideal para aprendizado e demonstração de habilidades em desenvolvimento frontend. Com uma interface moderna e responsiva, o site permite que os usuários selecionem cafés, personalizem pedidos e finalizem a compra.
-
-## Tecnologias utilizadas 🚀
-
-- **[React](https://reactjs.org/):** Biblioteca para construção de interfaces de usuário.
-- **[TypeScript](https://www.typescriptlang.org/):** Superconjunto do JavaScript para tipagem estática.
-- **[Vite](https://vitejs.dev/):** Ferramenta de build rápida e moderna.
-- **[Styled-components](https://styled-components.com/):** Para estilização baseada em componentes.
-- **[Phosphor Icons](https://phosphoricons.com/):** Ícones para a interface do usuário.
+- **Demonstração online:** https://coffee-delivery-ffxm.vercel.app/
 
 ## Funcionalidades
 
-- 🛒 **Seleção de cafés**: Escolha entre diversas opções de cafés disponíveis.
-- ➕➖ **Controle de quantidade**: Ajuste a quantidade de cada café no pedido.
-- 💳 **Finalização do pedido**: Simulação de checkout com detalhes do pedido.
-- 📱 **Responsividade**: Design otimizado para dispositivos móveis e desktop.
+- Catálogo de cafés com controle de quantidade por item
+- Carrinho persistido em `localStorage` com cálculo reativo de subtotal e total
+- Formulário de endereço validado com `react-hook-form` + `zod` (`@hookform/resolvers/zod`)
+- Seleção de forma de pagamento e tela de confirmação do pedido
 
-## Como executar o projeto localmente 💻
+## Stack
 
-1. Clone o repositório:
-gh repo clone danielpvpao/Coffee-Delivery
+- React, TypeScript, Vite
+- React Router DOM
+- React Hook Form, Zod
+- Styled Components, Phosphor Icons
 
-cd coffe-delivery
-Instale as dependências:
+## Como Executar Localmente
 
+```bash
+git clone https://github.com/DanielLopes41/Coffee-Delivery.git
+cd Coffee-Delivery
 npm install
-
-Inicie o servidor de desenvolvimento:
 npm run dev
+```

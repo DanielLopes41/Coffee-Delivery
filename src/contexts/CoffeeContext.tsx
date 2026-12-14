@@ -1,4 +1,4 @@
-import { createContext, ReactNode, useReducer, useState } from "react";  
+import { createContext, ReactNode, useMemo, useReducer, useState } from "react";
 
 export const CoffeeContext = createContext({} as CoffeeContextType);
 
@@ -91,7 +91,11 @@ export function CoffeeContextProvider({ children }: Props) {
       case 'UPDATE_COFFE_AMOUNT':
         return state.map(coffe => 
           coffe.id === action.payload.id
-           ? { ...coffe, Amount: action.payload.newAmount } 
+           ? {
+               ...coffe,
+               Amount: action.payload.newAmount,
+               FinalPrice: coffe.Price * action.payload.newAmount,
+             }
           : coffe);
       case 'UPDATE-COFFES-IF-IS-AN-EXISTING-COFFE-OF-THE-SAME-TYPE':
         return action.payload.updatedCoffes;
@@ -109,12 +113,18 @@ export function CoffeeContextProvider({ children }: Props) {
   });
   
   const [CoffeCardNumber, setCoffeCardNumber] = useState<number>(1);
-  const [TotalPrice, setTotalPrice] = useState<number>(0);
   const [Number, setNumber] = useState<number>(0);
   const [activeButton, setActiveButton] = useState<string>("Cartão de Crédito");
-  const [Data, setData] = useState<DataProps | null>(null);  // Inicializa com 'null'
-  const [isTotalPriceCalculated, setIsTotalPriceCalculated] = useState<boolean>(false);
-  
+  const [Data, setData] = useState<DataProps | null>(null);
+  const [isTotalPriceCalculated, setIsTotalPriceCalculated] = useState<boolean>(true);
+
+  const TotalPrice = useMemo(
+    () => SelectedCoffes.reduce((sum, coffe) => sum + coffe.Price * coffe.Amount, 0),
+    [SelectedCoffes],
+  );
+
+  const setTotalPrice = () => {};
+
   function RemoveSelectedCoffe(id: number) { 
     const newSelectedCoffes = SelectedCoffes.filter((coffe: Coffe) => coffe.id !== id);
     dispatch({
@@ -123,13 +133,6 @@ export function CoffeeContextProvider({ children }: Props) {
         newSelectedCoffes,
       }
     });
-    
-    const removedCoffe = SelectedCoffes.find((coffe: Coffe) => coffe.id === id);
-    if (removedCoffe) {
-      if (removedCoffe.Amount) {
-        setTotalPrice((state) => state - removedCoffe.Price * removedCoffe.Amount);
-      } 
-    }
   }
 
   function updateCoffeAmount(id: number, newAmount: number) { 
